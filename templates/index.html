@@ -1,1 +1,191 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Worldkeeper | Fantasy World Management</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet"><link rel="stylesheet" href="/static/styles.css"></head><body><div class="shell"><aside class="sidebar"><div class="sigil">✦</div><div class="brand">Worldkeeper</div><small class="brand-sub">FANTASY WORLD MANAGEMENT</small><p class="nav-label">WORKSPACE</p><button class="nav active" data-view="dashboard">⌂　 Overview</button><p class="nav-label">WORLD DATABASE</p><nav id="nav"></nav><div class="side-bottom"><div class="status">● SQLite database connected</div><a href="/api/export">⇩ Export backup</a><label>⇧ Import backup<input type="file" id="import-file" accept=".json,application/json"></label></div></aside><main><header><div><small class="eyebrow">YOUR PERSONAL WORLD ARCHIVE</small><h1 id="page-title">Overview</h1></div><button class="primary" id="add">＋ Add a record</button></header><section id="content"></section><footer>WORLDKEEPER · A place for every story, character, and connection.</footer></main></div><div class="backdrop hidden" id="modal"><section class="modal"><div class="modal-head"><div><small class="eyebrow">WORLD DATABASE ENTRY</small><h2 id="modal-title">Add a record</h2></div><button class="x" id="close">×</button></div><form id="form"><div class="form-grid"><label>Category<select id="category"></select></label><label>Name<input id="name" required maxlength="100"></label><label>Type / subtype<input id="subtype"></label><label>Age<input id="age" type="number" min="0" max="999"></label><label>Role / rarity<input id="role"></label><label>Location / habitat<input id="location"></label><label>Status / category<input id="status"></label></div><label>Description / biography<textarea id="description" rows="4"></textarea></label><label>Connect to other records <small>(optional)</small></label><div id="relations" class="relations"></div><div class="actions"><button type="button" class="secondary" id="cancel">Cancel</button><button class="primary">Save record</button></div></form></section></div><div class="toast" id="toast"></div><script src="/static/app.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Basic page settings -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Worldkeeper | Fantasy World Management</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Marcellus&display=swap"
+          rel="stylesheet">
+
+    <!-- Main stylesheet -->
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+
+<body>
+
+    <!-- Main application layout -->
+    <div class="shell">
+
+        <!-- Sidebar navigation -->
+        <aside class="sidebar">
+
+            <div class="sigil">✦</div>
+
+            <div class="brand">Worldkeeper</div>
+            <small class="brand-sub">FANTASY WORLD MANAGEMENT</small>
+
+            <!-- Main navigation -->
+            <p class="nav-label">WORKSPACE</p>
+
+            <button class="nav active" data-view="dashboard">
+                ⌂　 Overview
+            </button>
+
+            <!-- Database category navigation -->
+            <p class="nav-label">WORLD DATABASE</p>
+            <nav id="nav"></nav>
+
+            <!-- Database status and backup options -->
+            <div class="side-bottom">
+
+                <div class="status">
+                    ● SQLite database connected
+                </div>
+
+                <a href="/api/export">⇩ Export backup</a>
+
+                <label>
+                    ⇧ Import backup
+                    <input
+                        type="file"
+                        id="import-file"
+                        accept=".json,application/json"
+                    >
+                </label>
+
+            </div>
+        </aside>
+
+        <!-- Main application content -->
+        <main>
+
+            <!-- Page header -->
+            <header>
+                <div>
+                    <small class="eyebrow">YOUR PERSONAL WORLD ARCHIVE</small>
+                    <h1 id="page-title">Overview</h1>
+                </div>
+
+                <button class="primary" id="add">
+                    ＋ Add a record
+                </button>
+            </header>
+
+            <!-- JavaScript dynamically loads content here -->
+            <section id="content"></section>
+
+            <!-- Application footer -->
+            <footer>
+                WORLDKEEPER · A place for every story, character, and connection.
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- Add/Edit record modal -->
+    <div class="backdrop hidden" id="modal">
+
+        <section class="modal">
+
+            <!-- Modal heading -->
+            <div class="modal-head">
+                <div>
+                    <small class="eyebrow">WORLD DATABASE ENTRY</small>
+                    <h2 id="modal-title">Add a record</h2>
+                </div>
+
+                <button class="x" id="close">×</button>
+            </div>
+
+            <!-- Record information form -->
+            <form id="form">
+
+                <div class="form-grid">
+
+                    <label>
+                        Category
+                        <select id="category"></select>
+                    </label>
+
+                    <label>
+                        Name
+                        <input id="name" required maxlength="100">
+                    </label>
+
+                    <label>
+                        Type / subtype
+                        <input id="subtype">
+                    </label>
+
+                    <label>
+                        Age
+                        <input
+                            id="age"
+                            type="number"
+                            min="0"
+                            max="999"
+                        >
+                    </label>
+
+                    <label>
+                        Role / rarity
+                        <input id="role">
+                    </label>
+
+                    <label>
+                        Location / habitat
+                        <input id="location">
+                    </label>
+
+                    <label>
+                        Status / category
+                        <input id="status">
+                    </label>
+
+                </div>
+
+                <!-- Description field -->
+                <label>
+                    Description / biography
+                    <textarea id="description" rows="4"></textarea>
+                </label>
+
+                <!-- Optional record relationships -->
+                <label>
+                    Connect to other records
+                    <small>(optional)</small>
+                </label>
+
+                <div id="relations" class="relations"></div>
+
+                <!-- Form buttons -->
+                <div class="actions">
+
+                    <button type="button" class="secondary" id="cancel">
+                        Cancel
+                    </button>
+
+                    <button class="primary">
+                        Save record
+                    </button>
+
+                </div>
+            </form>
+
+        </section>
+    </div>
+
+    <!-- Notification message container -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Main JavaScript file -->
+    <script src="/static/app.js"></script>
+
+</body>
+</html>
